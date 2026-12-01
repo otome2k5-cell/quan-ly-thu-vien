@@ -1,0 +1,59 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tra cứu tài liệu và quản lý mượn trả tại Thư viện Trường Đại học Hải Phòng.">
+  <title>{% block title %}Thư viện{% endblock %} · Trường Đại học Hải Phòng</title>
+  <link rel="stylesheet" href="{% static 'library/styles.css' %}?v=campus-background">
+  <link rel="icon" type="image/png" href="{% static 'library/logo-dhhp.png' %}">
+</head>
+<body{% if request.resolver_match.url_name == 'catalog' %} class="catalog-page"{% endif %}>
+<a class="skip-link" href="#main">Đến nội dung chính</a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="{% url 'catalog' %}">
+      <img class="university-logo" src="{% static 'library/logo-dhhp.png' %}" width="52" height="52" alt="">
+      <span><strong>Thư viện</strong><small>Trường Đại học Hải Phòng</small></span>
+    </a>
+    {% if user.is_authenticated %}
+    <div class="account">
+      <span><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.library_role_label }}</small></span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button secondary" type="submit">Đăng xuất</button></form>
+    </div>
+    {% else %}
+    <div class="account">
+      <a class="button secondary" href="{% url 'register' %}">Đăng ký</a>
+      <a class="button secondary" href="{% url 'login' %}">Đăng nhập</a>
+    </div>
+    {% endif %}
+  </div>
+  <nav class="subnav" aria-label="Điều hướng chính">
+    <div class="wrap nav-inner">
+      <a href="{% url 'catalog' %}" {% if request.resolver_match.url_name == 'catalog' %}aria-current="page"{% endif %}>Tra cứu</a>
+      {% if user.is_authenticated and user.library_role == 'reader' %}
+        <a href="{% url 'history' %}" {% if request.resolver_match.url_name == 'history' %}aria-current="page"{% endif %}>Lịch sử mượn</a>
+        <a href="{% url 'loan_requests' %}">Yêu cầu mượn</a>
+      {% elif user.is_authenticated and user.library_role == 'librarian' %}
+        <a href="{% url 'loan_requests' %}">Yêu cầu mượn</a>
+        <a href="{% url 'management_list' 'dau-sach' %}" {% if section == 'dau-sach' %}aria-current="page"{% endif %}>Đầu sách</a>
+        <a href="{% url 'management_list' 'ban-sach' %}" {% if section == 'ban-sach' %}aria-current="page"{% endif %}>Bản sách</a>
+        <a href="{% url 'management_list' 'ban-doc' %}" {% if section == 'ban-doc' %}aria-current="page"{% endif %}>Bạn đọc</a>
+        <a href="{% url 'loans' %}" {% if request.resolver_match.url_name == 'loans' %}aria-current="page"{% endif %}>Mượn trả</a>
+        <a href="{% url 'overdue' %}" {% if request.resolver_match.url_name == 'overdue' %}aria-current="page"{% endif %}>Quá hạn</a>
+        <a href="{% url 'stats' %}" {% if request.resolver_match.url_name == 'stats' %}aria-current="page"{% endif %}>Thống kê</a>
+      {% elif user.is_authenticated and user.library_role == 'admin' %}
+        <a href="{% url 'management_list' 'tai-khoan' %}" {% if section == 'tai-khoan' %}aria-current="page"{% endif %}>Tài khoản</a>
+        <a href="{% url 'management_list' 'quy-dinh' %}" {% if section == 'quy-dinh' %}aria-current="page"{% endif %}>Quy định mượn</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+<main class="wrap main" id="main">
+  {% if messages %}<div role="status">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="wrap">Thư viện · Trường Đại học Hải Phòng</div></footer>
+</body>
+</html>

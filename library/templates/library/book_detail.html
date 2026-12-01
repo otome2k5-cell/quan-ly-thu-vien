@@ -1,0 +1,24 @@
+﻿{% extends "library/base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'catalog' %}">Về danh mục tài liệu</a>
+<section class="panel detail">
+  {% include "library/book_cover.html" %}
+  <p class="topic">{{ book.subject }}</p>
+  <h1>{{ book.title }}</h1>
+  <p class="muted">{{ book.author }}</p>
+  {% include "library/availability.html" with count=available_count %}
+  {% if user.library_role == 'reader' and available_count %}
+    <form method="post" action="{% url 'loan_request_create' book.pk %}">
+      {% csrf_token %}
+      <button class="button" type="submit">Yêu cầu mượn sách</button>
+    </form>
+  {% endif %}
+  <dl>
+    <dt>Mã đầu sách</dt><dd>{{ book.code }}</dd>
+    {% if book.publisher %}<dt>Nhà xuất bản</dt><dd>{{ book.publisher }}</dd>{% endif %}
+    {% if shelves %}<dt>Vị trí bản còn</dt><dd>{{ shelves|join:", " }}</dd>{% endif %}
+  </dl>
+  {% if book.description %}<h2>Mô tả</h2><p>{{ book.description|linebreaksbr }}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+﻿{% extends "library/base.html" %}
+{% block title %}Tra cứu tài liệu{% endblock %}
+{% block content %}
+<section class="catalog-hero" aria-labelledby="catalog-heading">
+  <h1 id="catalog-heading">Tra cứu tài liệu</h1>
+  <form method="get" class="filters catalog-search">
+    <div><label for="q">Từ khóa</label><input type="search" name="q" id="q" maxlength="200" value="{{ query }}" placeholder="Nhan đề, tác giả hoặc chủ đề"></div>
+    <div><label for="subject">Chủ đề</label><select id="subject" name="chu-de"><option value="">Tất cả chủ đề</option>{% for item in subjects %}<option {% if subject == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+    <button class="button" type="submit">Tìm tài liệu</button>
+  </form>
+</section>
+<div class="section-heading">
+  <h2>{% if query or subject %}Kết quả tra cứu{% else %}Danh mục tài liệu{% endif %}</h2>
+  <span class="muted">{{ page.paginator.count }} đầu sách</span>
+</div>
+{% if page %}
+<ul class="book-grid">
+  {% for book in page %}
+  <li class="book-card">
+    {% include "library/book_cover.html" %}
+    <div class="book-copy">
+      <p class="topic">{{ book.subject }}</p>
+      <h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3>
+      <p class="muted">{{ book.author }}</p>
+      {% include "library/availability.html" with count=book.available_count %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% include "library/pagination.html" %}
+{% else %}
+<p class="empty">Không tìm thấy tài liệu phù hợp. Hãy thử từ khóa hoặc chủ đề khác.</p>
+{% endif %}
+{% endblock %}

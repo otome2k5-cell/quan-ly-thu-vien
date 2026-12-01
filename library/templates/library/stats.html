@@ -1,0 +1,22 @@
+﻿{% extends "library/base.html" %}
+{% block title %}Thống kê{% endblock %}
+{% block content %}
+<h1>Thống kê lượt mượn</h1>
+<form class="filters compact" method="get">
+  {{ form.as_div }}
+  <button class="button" type="submit">Áp dụng</button>
+</form>
+<dl class="metrics">
+  <div><dt>Phiếu mượn</dt><dd>{{ loan_count }}</dd></div>
+  <div><dt>Lượt mượn bản sách</dt><dd>{{ counts.copies }}</dd></div>
+  <div><dt>Lượt đã trả</dt><dd>{{ counts.returned }}</dd></div>
+  <div><dt>Lượt đang quá hạn</dt><dd>{{ counts.overdue }}</dd></div>
+</dl>
+<h2>Theo ngày lập phiếu</h2>
+{% if per_day %}
+<div class="table-shell" role="region" aria-label="Thống kê theo ngày" tabindex="0">
+  <table><thead><tr><th scope="col">Ngày</th><th scope="col">Số phiếu</th><th scope="col">Số lượt mượn bản sách</th></tr></thead>
+  <tbody>{% for row in per_day %}<tr><td>{{ row.issued_on|date:"d/m/Y" }}</td><td>{{ row.loan_count }}</td><td>{{ row.copy_count }}</td></tr>{% endfor %}</tbody></table>
+</div>
+{% else %}<p class="empty">Không có lượt mượn trong khoảng đã chọn.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+﻿{% extends "library/base.html" %}
+{% block title %}Phiếu {{ loan.code }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'loans' %}">Về danh sách phiếu</a>
+<h1>Phiếu {{ loan.code }}</h1>
+<dl class="panel loan-meta">
+  <dt>Bạn đọc</dt><dd>{{ loan.reader }}</dd>
+  <dt>Ngày mượn</dt><dd>{{ loan.issued_on|date:"d/m/Y" }}</dd>
+  <dt>Người lập</dt><dd>{{ loan.issued_by.get_full_name|default:loan.issued_by.username }}</dd>
+</dl>
+{% include "library/items.html" with allow_return=True %}
+{% endblock %}

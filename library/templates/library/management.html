@@ -1,0 +1,24 @@
+﻿{% extends "library/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="section-heading">
+  <h1>{{ title }}</h1>
+  {% if can_add %}<a class="button" href="{% url 'management_add' section %}">Thêm {{ title|lower }}</a>{% endif %}
+</div>
+{% if searchable %}
+<form class="filters compact" method="get">
+  <div><label for="q">Từ khóa</label><input type="search" id="q" maxlength="100" name="q" value="{{ query }}"></div>
+  <button class="button secondary" type="submit">Tìm kiếm</button>
+</form>
+{% endif %}
+{% if rows %}
+<div class="table-shell" role="region" aria-label="{{ title }}" tabindex="0">
+  <table><thead><tr>{% for label in headers %}<th scope="col">{{ label }}</th>{% endfor %}<th scope="col">Thao tác</th></tr></thead>
+    <tbody>{% for id, cols in rows %}<tr>{% for cell in cols %}<td>{{ cell }}</td>{% endfor %}<td><a href="{% url 'management_edit' section id %}" aria-label="Sửa {{ cols.0 }}">Sửa</a></td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "library/pagination.html" %}
+{% else %}
+<p class="empty">Không có bản ghi phù hợp.</p>
+{% endif %}
+{% endblock %}

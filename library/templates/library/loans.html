@@ -1,0 +1,31 @@
+﻿{% extends "library/base.html" %}
+{% block title %}{% if is_history %}Lịch sử mượn{% else %}Phiếu mượn{% endif %}{% endblock %}
+{% block content %}
+{% if is_history %}
+<h1>Lịch sử mượn</h1>
+{% for loan in loans %}
+<section class="panel record">
+  <h2>{{ loan.code }}</h2><p class="muted">Ngày mượn {{ loan.issued_on|date:"d/m/Y" }}</p>
+  {% include "library/items.html" %}
+</section>
+{% empty %}
+<p class="empty">Bạn chưa có phiếu mượn nào.</p>
+{% endfor %}
+{% include "library/pagination.html" with page=loans %}
+{% else %}
+<div class="section-heading"><h1>Phiếu mượn</h1><a class="button" href="{% url 'loan_create' %}">Lập phiếu mượn</a></div>
+<form class="filters compact" method="get">
+  <div><label for="q">Tìm phiếu mượn</label><input type="search" id="q" name="q" maxlength="100" value="{{ query }}" placeholder="Mã phiếu, mã hoặc tên bạn đọc"></div>
+  <button class="button secondary" type="submit">Tìm kiếm</button>
+</form>
+{% if loans %}
+<div class="table-shell" role="region" aria-label="Danh sách phiếu mượn" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Phiếu</th><th scope="col">Bạn đọc</th><th scope="col">Ngày mượn</th><th scope="col">Số bản</th><th scope="col">Chưa trả</th></tr></thead>
+    <tbody>{% for loan in loans %}<tr><td><a href="{% url 'loan_detail' loan.pk %}">{{ loan.code }}</a></td><td>{{ loan.reader }}</td><td>{{ loan.issued_on|date:"d/m/Y" }}</td><td>{{ loan.item_count }}</td><td>{{ loan.outstanding }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "library/pagination.html" with page=loans %}
+{% else %}<p class="empty">Không có phiếu mượn phù hợp.</p>{% endif %}
+{% endif %}
+{% endblock %}

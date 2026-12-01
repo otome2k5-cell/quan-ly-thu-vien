@@ -1,0 +1,12 @@
+﻿{% extends "library/base.html" %}
+{% block title %}Quá hạn{% endblock %}
+{% block content %}
+<h1>Bản sách quá hạn</h1>
+{% if items %}
+<div class="table-shell" role="region" aria-label="Danh sách quá hạn" tabindex="0">
+  <table><thead><tr><th scope="col">Phiếu</th><th scope="col">Bạn đọc</th><th scope="col">Bản sách</th><th scope="col">Hạn trả</th></tr></thead>
+  <tbody>{% for item in items %}<tr><td><a href="{% url 'loan_detail' item.loan_id %}">{{ item.loan.code }}</a></td><td>{{ item.loan.reader }}</td><td>{{ item.copy }}</td><td>{{ item.due_on|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table>
+</div>
+{% include "library/pagination.html" with page=items %}
+{% else %}<p class="empty">Hiện không có bản sách quá hạn.</p>{% endif %}
+{% endblock %}

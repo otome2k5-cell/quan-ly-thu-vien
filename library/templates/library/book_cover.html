@@ -1,0 +1,6 @@
+{% load static %}
+{% with cover=book.cover_path %}
+  {% if cover %}
+    <img class="book-cover" src="{% static cover %}" alt="Bìa sách {{ book.title }}" loading="lazy" decoding="async">
+  {% endif %}
+{% endwith %}

@@ -1,0 +1,49 @@
+{% extends "library/base.html" %}
+{% block title %}Yêu cầu mượn sách{% endblock %}
+{% block content %}
+<h1>Yêu cầu mượn sách</h1>
+{% if page %}
+<ul class="book-grid">
+  {% for record in page %}
+  <li class="panel">
+    <h2><a href="{% url 'book_detail' record.book_id %}">{{ record.book.title }}</a></h2>
+    <p class="muted">{{ record.created_at|date:"d/m/Y H:i" }}</p>
+    {% if is_librarian %}
+      <p>{{ record.reader }}</p>
+      <p>{{ record.get_status_display }}</p>
+      {% if record.status == 'ready' %}
+      {% if record.book.available_for_handover %}
+      <form method="post" action="{% url 'loan_request_review' record.pk %}" class="stacked">
+        {% csrf_token %}
+        <label for="copy-{{ record.pk }}">Mã bản sách giao cho sinh viên</label>
+        <select id="copy-{{ record.pk }}" name="copy_code" required>
+          <option value="">Chọn mã bản sách</option>
+          {% for copy in record.book.available_for_handover %}
+          <option value="{{ copy.code }}">{{ copy.code }}{% if copy.shelf %} · Kệ {{ copy.shelf }}{% endif %}</option>
+          {% endfor %}
+        </select>
+        <button class="button" type="submit" name="action" value="handover">Đã giao sách</button>
+      </form>
+      {% else %}
+      <p class="muted">Hiện chưa có bản sách có thể giao.</p>
+      {% endif %}
+      {% endif %}
+      <form method="post" action="{% url 'loan_request_review' record.pk %}">
+        {% csrf_token %}
+        {% if record.status == 'pending' %}
+        <button class="button" type="submit" name="action" value="approve">Duyệt yêu cầu</button>
+        {% endif %}
+        <button class="button" type="submit" name="action" value="reject">Từ chối</button>
+      </form>
+    {% else %}
+      <p>{{ record.get_status_display }}{% if record.loan %} · {{ record.loan.code }}{% endif %}</p>
+      {% if record.loan %}<a href="{% url 'history' %}">Xem lịch sử và hạn trả</a>{% endif %}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% include "library/pagination.html" %}
+{% else %}
+<p class="empty">{% if is_librarian %}Không có yêu cầu chờ xử lý.{% else %}Bạn chưa gửi yêu cầu mượn nào.{% endif %}</p>
+{% endif %}
+{% endblock %}

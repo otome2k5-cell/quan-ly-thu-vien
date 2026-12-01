@@ -1,0 +1,13 @@
+﻿{% extends "library/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if section %}<a class="back-link" href="{% url 'management_list' section %}">Về danh sách</a>{% elif back_url %}<a class="back-link" href="{% url back_url %}">Về danh sách</a>{% endif %}
+<section class="panel form-panel">
+  <h1>{{ title }}</h1>
+  <form method="post" class="stacked">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="button" type="submit">{{ submit }}</button>
+  </form>
+</section>
+{% endblock %}

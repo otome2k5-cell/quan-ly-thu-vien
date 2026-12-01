@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+.vercel/
+staticfiles/
+vercel-upload-*/
+phien-ban/
+*.docx
+*.drawio
+*.fixture.json
+memory
+memory1

@@ -1,0 +1,12 @@
+﻿<div class="table-shell" role="region" aria-label="Các bản sách trong phiếu {{ loan.code }}" tabindex="0">
+<table>
+  <thead><tr><th scope="col">Bản sách</th><th scope="col">Hạn trả</th><th scope="col">Ngày trả</th><th scope="col">Trạng thái</th>{% if allow_return %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+  <tbody>{% for item in loan.items.all %}<tr>
+    <td><strong>{{ item.copy.book.title }}</strong><br><span class="muted">{{ item.copy.code }}</span></td>
+    <td>{{ item.due_on|date:"d/m/Y" }}</td>
+    <td>{{ item.returned_on|date:"d/m/Y"|default:"—" }}</td>
+    <td>{% if item.returned_on %}<span class="status available">Đã trả</span>{% elif item.due_on < today %}<span class="status unavailable">Quá hạn</span>{% else %}<span class="status">Đang mượn</span>{% endif %}</td>
+    {% if allow_return %}<td>{% if not item.returned_on %}<form method="post" action="{% url 'loan_return' loan.pk item.pk %}">{% csrf_token %}<button class="button secondary" type="submit" aria-label="Ghi nhận trả {{ item.copy.code }}">Ghi nhận trả</button></form>{% else %}—{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
